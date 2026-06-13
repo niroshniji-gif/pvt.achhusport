@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achhu | Digital Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js for 3D graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#030303',
+                            light: '#fdfdfd',
+                            accent: '#ff4d00', // Deep vibrant orange
+                            muted: '#888888',
+                            surface: 'rgba(255, 255, 255, 0.05)'
+                        }
+                    },
+                    letterSpacing: {
+                        tighter: '-.04em',
+                        tightest: '-.08em',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Base styles */
+        body {
+            background-color: #030303;
+            color: #fdfdfd;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Hide scrollbar for cleaner look */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        /* The 3D Canvas container */
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Text gradient utility */
+        .text-gradient {
+            background: linear-gradient(135deg, #ffffff 0%, #777777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Image hover effects */
+        .img-wrapper { overflow: hidden; }
+        .img-hover-zoom {
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), filter 1.2s ease;
+            filter: grayscale(20%) contrast(110%);
+        }
+        .group:hover .img-hover-zoom {
+            transform: scale(1.08);
+            filter: grayscale(0%) contrast(100%);
+        }
+
+        /* Active Nav Link Marker */
+        .nav-link.active-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #ff4d00;
+            transform: scaleX(1);
+            transition: transform 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #ff4d00;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s ease;
+        }
+        .nav-link:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+    </style>
+</head>
+<body class="selection:bg-brand-accent selection:text-white">
+
+    <!-- The 3D Background -->
+    <div id="webgl-container"></div>
+
+    <!-- Navigation (Acts as multi-page router) -->
+    <nav class="fixed w-full z-50 top-0 py-6 px-6 md:px-12 flex justify-between items-center bg-gradient-to-b from-brand-dark/90 to-transparent backdrop-blur-sm">
+        <a href="#home" class="text-2xl font-display font-bold tracking-tighter text-white z-50">
+            ACHHU<span class="text-brand-accent">.</span>
+        </a>
+        
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex gap-8 items-center text-sm font-medium tracking-widest uppercase">
+            <a href="#home" class="nav-link relative hover:text-white text-brand-muted transition-colors">Home</a>
+            <a href="#about" class="nav-link relative hover:text-white text-brand-muted transition-colors">About</a>
+            <a href="#portfolio" class="nav-link relative hover:text-white text-brand-muted transition-colors">Portfolio</a>
+            <a href="#contact" class="nav-link relative hover:text-white text-brand-muted transition-colors">Contact</a>
+        </div>
+
+        <a href="https://www.instagram.com/pvt.achhu._/" target="_blank" class="text-xs md:text-sm font-semibold tracking-widest uppercase border border-white/20 rounded-full px-4 md:px-6 py-2 hover:bg-white hover:text-black transition-colors duration-300">
+            IG <i class="fab fa-instagram ml-1"></i>
+        </a>
+    </nav>
+
+    <main>
+        <!-- PAGE 1: HOME -->
+        <section id="home" class="relative w-full min-h-screen flex flex-col items-center justify-center px-4 pt-20">
+            <div class="text-center z-10 pointer-events-none">
+                <h1 class="font-display text-[12vw] md:text-[10vw] font-bold tracking-tighter leading-[0.85] mb-4 reveal active" style="transition-delay: 0.1s;">
+                    <span class="text-gradient">THE FINAL</span><br>
+                    CUT.
+                </h1>
+                <p class="text-lg md:text-2xl text-brand-muted font-light tracking-wide mt-6 reveal active" style="transition-delay: 0.3s;">
+                    The Editing Portfolio of Achhu
+                </p>
+            </div>
+            
+            <!-- Scroll indicator -->
+            <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center reveal active" style="transition-delay: 0.8s;">
+                <p class="text-[10px] uppercase tracking-[0.3em] text-brand-muted mb-4">Scroll to Explore</p>
+                <div class="w-[1px] h-16 bg-white/10 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1/2 bg-brand-accent animate-[slideDown_2s_ease-in-out_infinite]"></div>
+                </div>
+                <style>
+                    @keyframes slideDown {
+                        0% { transform: translateY(-100%); opacity: 0; }
+                        50% { opacity: 1; }
+                        100% { transform: translateY(200%); opacity: 0; }
+                    }
+                </style>
+            </div>
+        </section>
+
+        <!-- PAGE 2: ABOUT -->
+        <section id="about" class="relative w-full min-h-screen flex items-center py-32 px-6 md:px-12 z-10">
+            <div class="max-w-7xl mx-auto w-full flex flex-col md:flex-row items-center gap-16 md:gap-24">
+                <!-- Image of Achhu with Gimbal -->
+                <div class="w-full md:w-1/2 reveal">
+                    <div class="relative rounded-3xl overflow-hidden glass-panel p-2 aspect-[4/5] group transform -rotate-2 hover:rotate-0 transition-transform duration-700">
+                        <div class="img-wrapper w-full h-full rounded-2xl relative">
+                            <!-- IMAGE 1: About Section (Camera/Gimbal) -->
+                            <img src="https://uploads.onecompiler.io/44dv4bwbk/44dv48ygr/WhatsApp%20Image%202026-06-13%20at%2015.14.53.jpeg" alt="Achhu Behind the Scenes" class="w-full h-full object-cover img-hover-zoom">
+                            <!-- Overlay gradients -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                            <div class="absolute bottom-6 left-6 right-6 flex justify-between items-end">
+                                <div>
+                                    <p class="text-brand-accent text-xs font-bold uppercase tracking-widest mb-1">Video Editor </p>
+                                    <h3 class="text-2xl font-display font-bold">On the Timeline</h3>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 text-white group-hover:bg-white group-hover:text-black transition-colors">
+                                    <i class="fas fa-cut"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Content -->
+                <div class="w-full md:w-1/2 reveal">
+                    <h2 class="font-display text-5xl md:text-7xl font-bold tracking-tighter mb-8">Frame by<br>Frame.</h2>
+                    <p class="text-brand-muted text-lg md:text-xl leading-relaxed mb-8 font-light">
+                        Editing isn't just about assembling footage; it's about finding the rhythm, manipulating time, and sculpting raw media into a compelling narrative. This is where the story truly takes its final shape.
+                    </p>
+                    <div class="flex flex-wrap gap-4 mt-8">
+                        <span class="px-5 py-2 rounded-full border border-white/10 text-sm tracking-wide bg-white/5 backdrop-blur-sm">Video Editing</span>
+                        <span class="px-5 py-2 rounded-full border border-white/10 text-sm tracking-wide bg-white/5 backdrop-blur-sm">Color Grading</span>
+                        <span class="px-5 py-2 rounded-full border border-white/10 text-sm tracking-wide bg-white/5 backdrop-blur-sm">Post-Production</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: PORTFOLIO -->
+        <section id="portfolio" class="relative w-full min-h-screen py-32 px-6 md:px-12 z-10 bg-gradient-to-b from-transparent via-brand-dark/50 to-transparent">
+            <div class="max-w-[90rem] mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                    <h2 class="font-display text-5xl md:text-7xl font-bold tracking-tighter">Visual<br>Archive.</h2>
+                    <p class="text-brand-muted max-w-sm text-right hidden md:block">A curated collection of moments, subjects, and perspectives captured in time.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 auto-rows-[300px] md:auto-rows-[400px]">
+                    
+                    <!-- Portfolio Item 1: Looking Up -->
+                    <div class="reveal md:col-span-5 group rounded-3xl glass-panel p-2">
+                        <div class="img-wrapper w-full h-full rounded-2xl relative">
+                            <!-- IMAGE 2: Portfolio Grid (Looking Up) -->
+                            <img src="https://uploads.onecompiler.io/44dv4bwbk/44dv48ygr/WhatsApp%20Image%202026-06-13%20at%2015.14.53%20(1).jpeg" alt="Looking up" class="w-full h-full object-cover img-hover-zoom">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                            <div class="absolute inset-0 p-8 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0">
+                                <h3 class="text-3xl font-display font-bold mb-2">Chai & Peace</h3>
+                                <p class="text-brand-muted">Structuring the narrative flow.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Portfolio Item 2: Dancing -->
+                    <div class="reveal md:col-span-7 group rounded-3xl glass-panel p-2" style="transition-delay: 0.1s;">
+                        <div class="img-wrapper w-full h-full rounded-2xl relative">
+                            <!-- IMAGE 3: Portfolio Grid (Dancing Subject) -->
+                            <img src="https://uploads.onecompiler.io/44dv4bwbk/44dv48ygr/WhatsApp%20Image%202026-06-13%20at%2015.14.54.jpeg" alt="Dancing Subject" class="w-full h-full object-cover object-top img-hover-zoom">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                            <div class="absolute inset-0 p-8 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0">
+                                <h3 class="text-3xl font-display font-bold mb-2">Dynamic Pics </h3>
+                                <p class="text-brand-muted">Syncing visuals to the perfect beat.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Portfolio Item 3: Chai Time -->
+                    <div class="reveal md:col-span-12 group rounded-3xl glass-panel p-2 md:h-[600px]" style="transition-delay: 0.2s;">
+                        <div class="img-wrapper w-full h-full rounded-2xl relative">
+                            <!-- IMAGE 4: Portfolio Grid (Chai on Scooter) -->
+                            <img src="https://uploads.onecompiler.io/44dv4bwbk/44dv48ygr/WhatsApp%20Image%202026-06-13%20at%2015.14.54%20(1).jpeg" alt="Chai time on scooter" class="w-full h-full object-cover object-center img-hover-zoom">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                            <div class="absolute inset-0 p-8 md:p-16 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-8 group-hover:translate-y-0">
+                                <h3 class="text-4xl md:text-5xl font-display font-bold mb-3">MY SPACE </h3>
+                                <p class="text-lg text-brand-muted max-w-xl">Finding calm during the final export. A slice of the editor's life.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: CONTACT -->
+        <section id="contact" class="relative w-full min-h-screen flex flex-col items-center justify-center text-center px-6 z-10">
+            <p class="text-brand-accent font-bold tracking-widest uppercase mb-6 reveal">Next Chapter</p>
+            <h2 class="font-display text-6xl md:text-9xl font-bold tracking-tighter mb-12 reveal">Let's Create.</h2>
+            
+            <a href="https://www.instagram.com/pvt.achhu._/" target="_blank" class="group relative px-10 py-5 bg-white text-black rounded-full font-bold text-lg md:text-xl overflow-hidden reveal">
+                <span class="relative z-10 flex items-center gap-3">
+                    Connect on Instagram <i class="fas fa-arrow-right transform group-hover:translate-x-2 transition-transform"></i>
+                </span>
+                <div class="absolute inset-0 bg-brand-accent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-out z-0"></div>
+            </a>
+            
+            <div class="absolute bottom-10 left-0 w-full text-center px-6 flex flex-col md:flex-row justify-between items-center max-w-7xl mx-auto opacity-50 text-sm">
+                <p>© 2026 Achhu.</p>
+                <p class="mt-2 md:mt-0">Designed for the aesthetic.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- UI Interactions ---
+        
+        // Active Nav Link updating based on scroll
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - sectionHeight / 3)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active-link');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active-link');
+                }
+            });
+        });
+
+        // Scroll Reveal Animation
+        function handleScrollReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            const windowHeight = window.innerHeight;
+            const elementVisible = 100;
+
+            reveals.forEach((reveal) => {
+                const elementTop = reveal.getBoundingClientRect().top;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveal.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', handleScrollReveal);
+        window.addEventListener('load', handleScrollReveal);
+
+        // --- Three.js Advanced Setup (Oryzo.ai style Scroll-Sync) ---
+        const container = document.getElementById('webgl-container');
+        
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030303, 0.015); // Adds depth
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 30;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // Create a complex, premium looking object (Icosahedron with wireframe + solid)
+        const geometry = new THREE.IcosahedronGeometry(8, 1);
+        
+        // Outer Wireframe (Tech look)
+        const wireMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x333333,
+            metalness: 1,
+            roughness: 0.1,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.4
+        });
+        
+        // Inner Solid Core (Volume & Shadows)
+        const solidMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x0a0a0a,
+            metalness: 0.9,
+            roughness: 0.4,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.2
+        });
+
+        const meshGroup = new THREE.Group();
+        const wireMesh = new THREE.Mesh(geometry, wireMaterial);
+        const solidMesh = new THREE.Mesh(geometry, solidMaterial);
+        solidMesh.scale.set(0.95, 0.95, 0.95); // Inner core slightly smaller
+
+        meshGroup.add(wireMesh);
+        meshGroup.add(solidMesh);
+        
+        // Add some floating particles for cinematic effect
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 300;
+        const posArray = new Float32Array(particlesCount * 3);
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 60; // Spread them out
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.1,
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.3
+        });
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        scene.add(meshGroup);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        // Accent light (Orange)
+        const dirLight = new THREE.DirectionalLight(0xff4d00, 3); 
+        dirLight.position.set(10, 10, 10);
+        scene.add(dirLight);
+
+        // Fill light (Cool blue for contrast)
+        const fillLight = new THREE.DirectionalLight(0x4a90e2, 2);
+        fillLight.position.set(-10, -10, -10);
+        scene.add(fillLight);
+
+        // Interaction Variables
+        let mouseX = 0;
+        let mouseY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX);
+            mouseY = (event.clientY - windowHalfY);
+        });
+
+        const clock = new THREE.Clock();
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            // Calculate Scroll Progress (0 to 1)
+            const scrollY = window.scrollY;
+            const maxScroll = document.body.scrollHeight - window.innerHeight;
+            const scrollProgress = maxScroll > 0 ? scrollY / maxScroll : 0;
+
+            // --- SCROLL DRIVEN ANIMATION (The "Oryzo" Effect) ---
+            // Map scroll progress to position, rotation, and scale of the 3D object
+            
+            // Base continuous rotation
+            let targetRotX = time * 0.1;
+            let targetRotY = time * 0.15;
+            
+            let targetPosX = 0;
+            let targetPosY = 0;
+            let targetPosZ = 0;
+
+            // Define "Waypoints" based on scroll progress
+            if (scrollProgress < 0.25) {
+                // Section 1: Home (Center)
+                const localProgress = scrollProgress / 0.25;
+                targetPosX = THREE.MathUtils.lerp(0, 10, localProgress); // Move to right
+                targetPosZ = THREE.MathUtils.lerp(0, -10, localProgress); // Move back
+                targetRotY += localProgress * Math.PI;
+            } 
+            else if (scrollProgress >= 0.25 && scrollProgress < 0.5) {
+                // Section 2: About (Right Side)
+                const localProgress = (scrollProgress - 0.25) / 0.25;
+                targetPosX = THREE.MathUtils.lerp(10, -15, localProgress); // Move to left
+                targetPosY = THREE.MathUtils.lerp(0, 5, localProgress); // Move up
+                targetPosZ = THREE.MathUtils.lerp(-10, -20, localProgress); // Further back
+                targetRotX += localProgress * Math.PI;
+            }
+            else if (scrollProgress >= 0.5 && scrollProgress < 0.75) {
+                // Section 3: Portfolio (Left Side, Deep Background)
+                const localProgress = (scrollProgress - 0.5) / 0.25;
+                targetPosX = THREE.MathUtils.lerp(-15, 0, localProgress); // Move back to center
+                targetPosY = THREE.MathUtils.lerp(5, -10, localProgress); // Move down
+                targetPosZ = THREE.MathUtils.lerp(-20, -5, localProgress); // Come closer
+                targetRotY += localProgress * Math.PI * 2;
+            }
+            else {
+                // Section 4: Contact (Center, Up Close)
+                const localProgress = (scrollProgress - 0.75) / 0.25;
+                targetPosX = THREE.MathUtils.lerp(0, 0, localProgress); // Stay center
+                targetPosY = THREE.MathUtils.lerp(-10, 0, localProgress); // Move to vertical center
+                targetPosZ = THREE.MathUtils.lerp(-5, 5, localProgress); // Move very close
+            }
+
+            // Smoothly interpolate current position to target position
+            meshGroup.position.x += (targetPosX - meshGroup.position.x) * 0.05;
+            meshGroup.position.y += (targetPosY - meshGroup.position.y) * 0.05;
+            meshGroup.position.z += (targetPosZ - meshGroup.position.z) * 0.05;
+
+            // Apply Mouse Parallax on top of the base rotation
+            const mouseTargetRotX = (mouseY * 0.001);
+            const mouseTargetRotY = (mouseX * 0.001);
+
+            meshGroup.rotation.x += (targetRotX + mouseTargetRotX - meshGroup.rotation.x) * 0.05;
+            meshGroup.rotation.y += (targetRotY + mouseTargetRotY - meshGroup.rotation.y) * 0.05;
+
+            // Animate particles slowly
+            particlesMesh.rotation.y = time * 0.02;
+            particlesMesh.position.y = scrollY * 0.01; // Parallax for particles
+
+            renderer.render(scene, camera);
+        }
+
+        // Handle Window Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Start Animation Loop
+        window.onload = function () {
+            animate();
+            // Trigger initial state link highlight
+            window.dispatchEvent(new Event('scroll'));
+        }
+
+    </script>
+</body>
+</html>
